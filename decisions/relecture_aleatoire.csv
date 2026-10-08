@@ -1,0 +1,21 @@
+num,image,classe_affichee,classe_juste,remarque_boite
+1,img_0440.jpg,ok,oui,boite decalee vers le bas a gauche
+2,img_0056.jpg,ok,oui,
+3,img_0973.jpg,tache,oui,
+4,img_0238.jpg,ok,oui,
+5,img_0501.jpg,tache,oui,boite jugee imprecise au premier passage (image floue)
+6,img_0454.jpg,ok,oui,image floue
+7,img_0306.jpg,ok,oui,
+8,img_0813.jpg,ok,oui,
+9,img_0906.jpg,tache,oui,
+10,img_0540.jpg,ok,oui,
+11,img_0158.jpg,rayure,oui,
+12,img_0535.jpg,fissure,oui,boite de piece entiere (convention des fissures dans ce dataset)
+13,img_0042.jpg,ok,oui,
+14,img_0146.jpg,ok,oui,
+15,img_0561.jpg,ok,oui,
+16,img_0807.jpg,ok,oui,image floue
+17,img_0514.jpg,ok,oui,image floue
+18,img_0826.jpg,tache,oui,
+19,img_0786.jpg,ok,oui,
+20,img_0809.jpg,ok,oui,
