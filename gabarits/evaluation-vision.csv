@@ -1,1 +1,3 @@
-experience,approche,pretraitement,architecture,hyperparametres,split,seed,classe,precision,rappel,f1,effectif_test,score_global,ecart_baseline,commentaire baseline,,aucun,-,-,test,,toutes,,,,,,0,point de comparaison 1,,,,,test,,,,,,,,,
+experience,approche,pretraitement,architecture,hyperparametres,split,seed,classe,precision,rappel,f1,effectif_test,score_global,ecart_baseline,commentaire
+baseline,,aucun,-,-,test,,toutes,,,,,,0,point de comparaison
+1,,,,,test,,,,,,,,,
