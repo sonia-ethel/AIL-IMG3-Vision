@@ -10,7 +10,7 @@ Les règles appliquées pour décider de la classe d'une image, lors de la véri
 | `rayure` | Trait clair, fin et allongé sur l'anneau | Un trait visible, quelle que soit sa longueur | `img_0158` |
 | `tache` | Dépôt rond, sombre ou clair, en surface | Un point visiblement plus sombre ou plus clair que l'anneau | `img_0973`, `img_0826` |
 | `fissure` | Anneau interrompu : une entaille coupe l'anneau | L'anneau n'est plus continu | `img_0535` |
-| `deforme` | Anneau ovalisé, nettement plus large que haut (ou l'inverse) | Ovalisation visible à l'œil. Indice chiffré : les boîtes `deforme` mesurent en moyenne 87 x 69 px, contre environ 87 x 86 px pour une pièce ronde | À choisir à l'étape 2 |
+| `deforme` | Anneau ovalisé, nettement plus large que haut (ou l'inverse) | Ovalisation visible à l'œil. Indice chiffré : les boîtes `deforme` mesurent en moyenne 87 x 69 px, contre environ 87 x 86 px pour une pièce ronde, Seuil précis (rapport hauteur / largeur) à fixer à l’étape 4, lors de l’analyse d’erreurs. | À choisir à l'étape 2 |
 
 **Règle générale :** la classe et la boîte se jugent **séparément**. La classe est ce que le modèle apprend : une erreur de classe se corrige. Une boîte imprécise avec une classe juste est notée, sans correction, puisque la tâche est une classification.
 
