@@ -12,9 +12,10 @@ import numpy as np
 import pandas as pd
 from PIL import Image
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import f1_score
+from sklearn.metrics import balanced_accuracy_score, f1_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+
 
 RACINE = Path(__file__).resolve().parent.parent
 IMAGES = RACINE / "dataset" / "images"
@@ -95,3 +96,38 @@ debut = time.time()
 X_ref = np.stack([vers_vecteur(img) for img in images])
 res_ref = evaluer(X_ref, y, plis)
 afficher("Référence (gris seul, sans filtre)", res_ref, time.time() - debut)
+
+# ---------------------------------------------------------------
+# Bloc 2 : normalisation luminosité / contraste (biais caméra)
+# ---------------------------------------------------------------
+def normaliser(img):
+    """Ramène chaque image à moyenne 0 et écart-type 1, avec ses PROPRES chiffres."""
+    return (img - img.mean()) / (img.std() + 1e-6)
+
+
+def devine_camera(X, cameras, plis):
+    """Thermomètre : peut-on retrouver la caméra à partir des pixels ?
+    Exactitude équilibrée : 0,5 = hasard, 1 = devine toujours."""
+    scores = []
+    for p in range(1, 6):
+        entr, val = plis != p, plis == p
+        modele = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000))
+        modele.fit(X[entr], cameras[entr])
+        scores.append(balanced_accuracy_score(cameras[val], modele.predict(X[val])))
+    return np.mean(scores)
+
+
+cameras = cv_df["camera"].to_numpy()
+images_norm = [normaliser(img) for img in images]
+X_norm = np.stack([vers_vecteur(img) for img in images_norm])
+
+# 2a. Le thermomètre
+print("\nPeut-on deviner la caméra à partir des pixels ? (0,5 = hasard, 1 = toujours)")
+print(f"  avant normalisation : {devine_camera(X_ref, cameras, plis):.3f}")
+print(f"  après normalisation : {devine_camera(X_norm, cameras, plis):.3f}")
+
+# 2b. Le bilan de santé : score du modèle-outil
+debut = time.time()
+res_norm = evaluer(X_norm, y, plis)
+afficher("Normalisation luminosité / contraste", res_norm, time.time() - debut)
+
