@@ -87,3 +87,17 @@ def afficher(titre, res, duree):
     print(f"  Rappel des défauts: {r:.3f} (écart-type {rs:.3f})")
     print("  F1 par classe     : " + ", ".join(
         f"{c} {v:.2f}" for c, v in res["f1_par_classe"].items()))
+
+def debruiter(img, sigma):
+    """Lissage gaussien : chaque pixel devient une moyenne pondérée de ses voisins.
+    sigma = force du lissage (0 = aucun lissage)."""
+    if sigma == 0:
+        return img
+    return cv2.GaussianBlur(img, (0, 0), sigmaX=sigma)
+
+
+def niveau_grain(img):
+    """Thermomètre du bruit : on retire à l'image sa version lissée par un filtre
+    médian 3 x 3 ; ce qui reste, c'est le grain. On en mesure l'écart-type."""
+    img = img.astype(np.float32)
+    return float(np.std(img - cv2.medianBlur(img, 3)))
