@@ -157,3 +157,25 @@ def enveloppe(masque):
 def allongement_anneau(img):
     """Descripteur 1 complet : masque de l'anneau, élastique, puis allongement."""
     return allongement(enveloppe(masque_anneau(img)))
+
+
+def derouler(masque):
+    """Déroule l'anneau autour de son centre, comme un bracelet ouvert posé à plat.
+    Ligne = un degré (360 lignes), colonne = distance au centre (0 à 64 pixels)."""
+    ys, xs = np.nonzero(enveloppe(masque))
+    centre = (float(xs.mean()), float(ys.mean()))
+    polaire = cv2.warpPolar(
+        masque.astype(np.uint8), (64, 360), centre, 64,
+        cv2.WARP_POLAR_LINEAR + cv2.INTER_NEAREST,
+    )
+    return polaire > 0
+
+
+def continuite(masque):
+    """Descripteur 2 : épaisseur d'anneau la plus faible sur le tour, divisée par
+    l'épaisseur habituelle (médiane). Environ 1 = continu, proche de 0 = coupé."""
+    epaisseur = derouler(masque).sum(axis=1)  # une épaisseur par degré
+    habituelle = np.median(epaisseur)
+    if habituelle == 0:
+        return 0.0
+    return float(epaisseur.min() / habituelle)
