@@ -107,3 +107,53 @@ def niveau_grain(img):
     médian 3 x 3 ; ce qui reste, c'est le grain. On en mesure l'écart-type."""
     img = img.astype(np.float32)
     return float(np.std(img - cv2.medianBlur(img, 3)))
+
+
+# ---------------------------------------------------------------
+# Descripteurs (étape 3), calculés sur l'image prétraitée en 128 x 128
+# ---------------------------------------------------------------
+def masque_anneau(img, taille_fond=41):
+    """Isole l'anneau, plus sombre que le fond, même dans l'ombre.
+    img : image grise débruitée, AVANT normalisation (valeurs 0 à 255).
+    1. Estime le fond : pour chaque pixel, la luminosité de la zone claire autour
+       de lui (fermeture morphologique assez large pour effacer l'anneau).
+    2. Divise l'image par ce fond : l'ombre retire un pourcentage de lumière,
+       la division l'annule (fond ≈ 1, anneau ≈ 0,5, à l'ombre comme en lumière).
+    3. Seuillage d'Otsu, puis on garde la plus grande zone.
+    Renvoie un masque : True = pixel de l'anneau."""
+    img = img.astype(np.float32)
+    noyau = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (taille_fond, taille_fond))
+    fond = cv2.morphologyEx(img, cv2.MORPH_CLOSE, noyau)
+    rapport = img / (fond + 1e-6)
+    obscurite = np.clip((1 - rapport) * 255, 0, 255).astype(np.uint8)  # anneau = grandes valeurs
+    _, masque = cv2.threshold(obscurite, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    n, etiquettes, stats, _ = cv2.connectedComponentsWithStats(masque)
+    if n <= 1:
+        return masque > 0
+    plus_grande = 1 + np.argmax(stats[1:, cv2.CC_STAT_AREA])
+    return etiquettes == plus_grande
+
+
+def allongement(masque):
+    """Descripteur de forme : étalement le plus petit / étalement le plus grand
+    des pixels de l'anneau. Environ 1 = rond, moins de 1 = ovale."""
+    ys, xs = np.nonzero(masque)
+    valeurs = np.linalg.eigvalsh(np.cov(np.vstack([xs, ys])))  # rangées en ordre croissant
+    return float(np.sqrt(valeurs[0] / valeurs[1]))
+
+
+def enveloppe(masque):
+    """L'élastique : enveloppe convexe du masque, remplie.
+    Passe par-dessus les morsures et les coupures, garde la forme générale."""
+    contours, _ = cv2.findContours(
+        masque.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE
+    )
+    points = np.vstack(contours)
+    plein = np.zeros(masque.shape, dtype=np.uint8)
+    cv2.drawContours(plein, [cv2.convexHull(points)], -1, 1, thickness=-1)
+    return plein > 0
+
+
+def allongement_anneau(img):
+    """Descripteur 1 complet : masque de l'anneau, élastique, puis allongement."""
+    return allongement(enveloppe(masque_anneau(img)))
