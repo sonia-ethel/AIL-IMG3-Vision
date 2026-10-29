@@ -179,3 +179,33 @@ def continuite(masque):
     if habituelle == 0:
         return 0.0
     return float(epaisseur.min() / habituelle)
+
+
+def rapport_au_fond(img, taille_trait=7, taille_fond=41):
+    """Image divisée par son fond estimé (fond ≈ 1, anneau ≈ 0,5).
+    Pour estimer le fond, on efface d'abord les traits clairs plus fins que
+    taille_trait (ouverture), puis l'anneau sombre (fermeture) : ainsi, un trait
+    clair n'est pas confondu avec le fond, et peut dépasser 1."""
+    img = img.astype(np.float32)
+    petit = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (taille_trait, taille_trait))
+    grand = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (taille_fond, taille_fond))
+    fond = cv2.morphologyEx(cv2.morphologyEx(img, cv2.MORPH_OPEN, petit), cv2.MORPH_CLOSE, grand)
+    return img / (fond + 1e-6)
+
+
+def zone_anneau(masque, taille=15):
+    """La zone où l'anneau devrait être : le masque avec ses coupures et morsures
+    rebouchées, puis légèrement rétréci pour éviter les bords flous."""
+    noyau = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (taille, taille))
+    zone = cv2.morphologyEx(masque.astype(np.uint8), cv2.MORPH_CLOSE, noyau)
+    zone = cv2.erode(zone, np.ones((3, 3), np.uint8), iterations=2)
+    return zone > 0
+
+
+def eclat(img):
+    """Descripteur 3 : luminosité des pixels les plus clairs de la zone de l'anneau,
+    en rapport au fond. Fissure ≈ 1 (on voit le fond), rayure > 1 (trait plus clair)."""
+    zone = zone_anneau(masque_anneau(img))
+    if not zone.any():
+        return 0.0
+    return float(np.percentile(rapport_au_fond(img)[zone], 99.5))
