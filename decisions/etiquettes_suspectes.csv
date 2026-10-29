@@ -1,2 +1,5 @@
 image,classe_actuelle,classe_suspectee,motif,decision
 img_0726.jpg,ok,deforme,"allongement 0.808 (zone deforme : 0.747 a 0.860, toutes les autres ok au-dessus de 0.90) ; eclairage uniforme, contour fiable ; anneau visiblement ovale au controle visuel","etiquette conservee : decouverte a l'etape 3 grace au descripteur evalue ensuite, on ne corrige pas les donnees avec son propre outil ; a suivre dans l'analyse d'erreurs"
+img_0462.jpg,ok,fissure,"continuite 0.00 : anneau interrompu de part en part ; fissure visible au controle visuel","etiquette conservee : decouverte a l'etape 3 grace au descripteur evalue ensuite ; a suivre dans l'analyse d'erreurs"
+img_0565.jpg,ok,fissure,"continuite 0.00 : anneau interrompu de part en part ; fissure visible au controle visuel","etiquette conservee : decouverte a l'etape 3 grace au descripteur evalue ensuite ; a suivre dans l'analyse d'erreurs"
+img_0931.jpg,ok,fissure,"continuite 0.00 : anneau interrompu de part en part ; fissure visible au controle visuel","etiquette conservee : decouverte a l'etape 3 grace au descripteur evalue ensuite ; a suivre dans l'analyse d'erreurs"
