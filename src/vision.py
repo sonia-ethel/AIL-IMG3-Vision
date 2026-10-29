@@ -44,21 +44,27 @@ def vers_vecteur(img):
 # ---------------------------------------------------------------
 # Mesures
 # ---------------------------------------------------------------
-def evaluer(X, y, plis):
-    """Bilan de santé : validation croisée sur les 5 plis avec le modèle-outil."""
+def modele_outil():
+    """Le modèle-outil de l'étape 2 : standardisation + régression logistique équilibrée."""
+    return make_pipeline(
+        StandardScaler(),
+        LogisticRegression(class_weight="balanced", max_iter=2000),
+    )
+
+
+def evaluer(X, y, plis, creer_modele=modele_outil):
+    """Validation croisée sur les 5 plis.
+    creer_modele : fonction qui fabrique un modèle neuf (par défaut le modèle-outil)."""
     f1_macro, rappel_defauts, f1_classes = [], [], []
     for p in range(1, 6):
         entr, val = plis != p, plis == p
-        modele = make_pipeline(
-            StandardScaler(),
-            LogisticRegression(class_weight="balanced", max_iter=2000),
-        )
+        modele = creer_modele()
         modele.fit(X[entr], y[entr])
         pred = modele.predict(X[val])
-        f1_macro.append(f1_score(y[val], pred, average="macro"))
+        f1_macro.append(f1_score(y[val], pred, average="macro", zero_division=0))
         defaut = y[val] != "ok"
         rappel_defauts.append((pred[defaut] != "ok").mean())
-        f1_classes.append(f1_score(y[val], pred, average=None, labels=CLASSES))
+        f1_classes.append(f1_score(y[val], pred, average=None, labels=CLASSES, zero_division=0))
     return {
         "f1_macro": (np.mean(f1_macro), np.std(f1_macro)),
         "rappel_defauts": (np.mean(rappel_defauts), np.std(rappel_defauts)),
