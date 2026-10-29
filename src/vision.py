@@ -209,3 +209,14 @@ def eclat(img):
     if not zone.any():
         return 0.0
     return float(np.percentile(rapport_au_fond(img)[zone], 99.5))
+
+
+def sombreur(img):
+    """Descripteur 4 : de combien les pixels les plus sombres de la zone de l'anneau
+    sont plus sombres que sa couleur habituelle (médiane), en rapport au fond.
+    Environ 0 = anneau uniforme, grand = zone nettement plus sombre (tache sombre)."""
+    zone = zone_anneau(masque_anneau(img))
+    if not zone.any():
+        return 0.0
+    valeurs = rapport_au_fond(img)[zone]
+    return float(np.median(valeurs) - np.percentile(valeurs, 1))
