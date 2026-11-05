@@ -24,6 +24,8 @@ ann = pd.read_csv(DATASET / "annotations.csv")
 # ---------------------------------------------------------------
 # Bloc 1a : normalisation des classes
 # ---------------------------------------------------------------
+"""ici je remet les noms de classe au propre, les espaces, 
+majuscules, tout en gardant l'original"""
 ann["classe_origine"] = ann["classe"]                      # on garde la trace de l'original
 ann["classe"] = ann["classe"].str.strip().str.lower()
 
@@ -36,6 +38,8 @@ print(f"Lignes dont l'écriture a été corrigée : {(ann['classe'] != ann['clas
 # ---------------------------------------------------------------
 # Bloc 1b : correspondance CSV <-> fichiers, dans les deux sens
 # ---------------------------------------------------------------
+"""pour vérifier qu'une ligne dans annotation.csv existe bien parmi les images
+et vice versa"""
 noms_csv = set(ann["image"])
 noms_fichiers = {p.name for p in IMAGES.glob("*.jpg")}
 
@@ -73,6 +77,10 @@ for (taille, mode), noms in tailles.items():
 # ---------------------------------------------------------------
 presentes = ann[ann["image"].isin(noms_fichiers)].copy()
 
+"""c'est cette partie qui justifie la fonction charger_gris du fichier vision.py
+si les 3 canaux son identiques alors la couleur n'apport rien
+on calcule aussi l'écart-type pour trouver les images plates
+on fait aussi l'empreinte à partir de chaque pixel de chaque image, d'ou la detcetion des images doubles."""
 canaux_identiques, moyennes, ecarts, empreintes = [], [], [], []
 for nom in presentes["image"]:
     a = np.asarray(Image.open(IMAGES / nom).convert("RGB"))
@@ -253,6 +261,9 @@ for nom, pred in strategies.items():
    # ---------------------------------------------------------------
 # Bloc 5 : netteté (variance du Laplacien)
 # ---------------------------------------------------------------
+"""Le Laplacien est un détecteur de contours : sur une photo nette, les contours sont francs
+sur une photo floue, ils sont mous. Le script mesure la netteté par 
+caméra et par classe, isole les 5 % les plus floues, et fait une planche."""
 def nettete(nom, dossier=IMAGES):
     gris = cv2.imread(str(dossier / nom), cv2.IMREAD_GRAYSCALE).astype(np.float64)
     lap = cv2.Laplacian(gris, cv2.CV_64F)

@@ -15,26 +15,33 @@ from sklearn.metrics import balanced_accuracy_score, f1_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-RACINE = Path(__file__).resolve().parent.parent
-IMAGES = RACINE / "dataset" / "images"
-TAILLE = 32  # image réduite à 32 x 32 pour le modèle-outil
+"""Ici je mets mes reglages de base"""
+RACINE = Path(__file__).resolve().parent.parent   #l’adresse du projet et du dossier des photos
+IMAGES = RACINE / "dataset" / "images"      # la même chose ici
+TAILLE = 32  # image réduite à 32 x 32 pour le modèle-outil, je dois creuser pour savoir pourquoi
 CLASSES = ["ok", "rayure", "tache", "fissure", "deforme"]
 
 
 # ---------------------------------------------------------------
 # Prétraitements
 # ---------------------------------------------------------------
+"""ici c'est pour etudier toutes les images en gris parce que 
+garder les couleurs ne nous servirait à rien, c'est l'inspection qui l'a montré
+en plus ça facilite, on aura un nombre par pixel au lieu de 3 (RGB)"""
 def charger_gris(nom, dossier=IMAGES):
     """Charge une image en niveaux de gris (128 x 128, valeurs 0 à 255)."""
     with Image.open(dossier / nom) as img:
         return np.asarray(img.convert("L"), dtype=np.float32)
 
-
+"""ici c'est pour ramener toutes les photos à une luminausité et contraste standar
+la camera 2 est plus sombre et c'est pour éviter que le modele ne reconnaisse la camera au lieu du defaut"""
 def normaliser(img):
     """Ramène chaque image à moyenne 0 et écart-type 1, avec ses PROPRES chiffres."""
     return (img - img.mean()) / (img.std() + 1e-6)
 
 
+"""c'est pour avoir le bon format que le model outil va utiliser pour travailler
+et je me demande comment les pixel sont alors aligne apres, dans quel ordre..."""
 def vers_vecteur(img):
     """Réduit l'image à 32 x 32 puis la 'déplie' en une ligne de 1 024 nombres."""
     petite = cv2.resize(img, (TAILLE, TAILLE), interpolation=cv2.INTER_AREA)
@@ -94,6 +101,8 @@ def afficher(titre, res, duree):
     print("  F1 par classe     : " + ", ".join(
         f"{c} {v:.2f}" for c, v in res["f1_par_classe"].items()))
 
+"""c'est pour faire un petit traitement et lisser les photos vue que les images
+de la camera 2 sont généralement plus sombre"""
 def debruiter(img, sigma):
     """Lissage gaussien : chaque pixel devient une moyenne pondérée de ses voisins.
     sigma = force du lissage (0 = aucun lissage)."""
@@ -101,7 +110,7 @@ def debruiter(img, sigma):
         return img
     return cv2.GaussianBlur(img, (0, 0), sigmaX=sigma)
 
-
+"""juste pour vérifier que le debruitage a été fait"""
 def niveau_grain(img):
     """Thermomètre du bruit : on retire à l'image sa version lissée par un filtre
     médian 3 x 3 ; ce qui reste, c'est le grain. On en mesure l'écart-type."""
