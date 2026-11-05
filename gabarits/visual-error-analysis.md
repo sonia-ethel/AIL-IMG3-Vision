@@ -107,7 +107,7 @@ Sept erreurs choisies pour représenter les quatre causes identifiées sur la pl
 | --- | --- | --- | --- | --- |
 | Caméra | cam1 | 101 | 0,913 (36 défauts signalés sur 37, 0 fausse alerte) | +0,066 |
 | Caméra | cam2 | 49 | 0,734 (13 défauts signalés sur 13, 10 fausses alertes) | -0,113 |
-| Lot | à compléter | | | |
+| Lot | 39 lots (1 à 11 images chacun) | 150 | trop peu d'images par lot pour un F1 fiable | erreurs éparpillées : au plus 3 par lot (L106), pas de lot à problème |
 | Taille du défaut | non mesuré | | | |
 
 Lecture : l'écart entre caméras est net. Le modèle n'a pas « appris le capteur » au point de rater des défauts (aucun défaut raté sous la cam2), mais il **sur-alerte sous la cam2** : environ 1 pièce conforme sur 4 y est signalée à tort. Le biais caméra ne met pas la qualité en danger, il coûte du temps à l'opérateur.
